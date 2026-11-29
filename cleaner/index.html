@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@200;300;400;500;600&family=Instrument+Sans:wght@400;500;600&family=Schibsted+Grotesk:wght@800&display=swap">
 <style>
-:root { --display: "Hanken Grotesk", "Helvetica Neue", Arial, sans-serif; --body: "Instrument Sans", -apple-system, "Helvetica Neue", Arial, sans-serif;
+:root { --nav-solid: rgba(17, 11, 12, .9); --display: "Hanken Grotesk", "Helvetica Neue", Arial, sans-serif; --body: "Instrument Sans", -apple-system, "Helvetica Neue", Arial, sans-serif;
   --ink: #110B0C; --ink-2: #1D1314; --rose: #9B4F4A; --rose-l: #E0A8A2; --lamp: #F2B98A; --paper: #FBF6F3; --fg: #1E1517; --muted: #6E5F60; --card: #fff; --line: #EADFDB;
   --reveals: #BC2D27; --good: #2F7D5B }
 * { box-sizing: border-box; margin: 0 }
@@ -192,6 +192,7 @@ footer .theme:focus-visible { outline: 2px solid #F2C2A0; outline-offset: 2px }
 :root[data-theme="dark"] .theme .sun { display: block }
 :root[data-theme="dark"] .theme .moon { display: none }
 </style>
+<link rel="stylesheet" href="../digby/assets/family.css">
 <script>try { const t = localStorage.getItem("digby-theme"); if (t) document.documentElement.dataset.theme = t } catch (e) {}</script>
 </head>
 <body>
@@ -222,15 +223,15 @@ footer .theme:focus-visible { outline: 2px solid #F2C2A0; outline-offset: 2px }
   <div class="art" aria-hidden="true"></div>
   <div class="hero-inner">
     <p class="eyebrow">Metadata cleaner for macOS · Free</p>
-    <h1><span>Share the file.</span><span class="second">Not your personal details.</span></h1>
-    <p class="lead">Photos, PDFs and documents carry hidden details: where you were, your name, your phone’s serial number, old versions. Digby shows all of it in plain English, removes what you choose, and proves it’s gone.</p>
+    <h1 class="long"><span>Share the file.</span><span class="second">Not your personal details.</span></h1>
+    <p class="lead">Photos, PDFs and documents carry hidden details: where you were, your name, your phone’s serial number. Digby shows them in plain English, removes what you choose, and proves it’s gone.</p>
     <div class="ctas">
       <a class="btn btn-light" href="https://github.com/drwojakmd/digby-metadata-cleaner/releases/latest">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"/></svg>
         Download for Mac</a>
       <a class="btn btn-ghost" href="#proof">See the proof</a>
     </div>
-    <p class="note">Free · macOS 14 Sonoma or later · Works offline, your files never leave your Mac</p>
+    <p class="meta">Free · macOS 14 Sonoma or later · Apple Silicon · Works offline</p>
   </div>
 </header>
 
@@ -360,6 +361,7 @@ footer .theme:focus-visible { outline: 2px solid #F2C2A0; outline-offset: 2px }
     </nav>
   </div>
 </footer>
+<script src="../digby/assets/family.js"></script>
 <script src="../digby/assets/theme.js"></script>
 <script>
 // Switcher: close on outside click or Escape (it works without this).
