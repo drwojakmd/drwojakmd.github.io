@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Digby Transcriber</title>
+<meta name="description" content="Drop in a recording or a video and get every word, in paragraphs, with the time each was said. Runs on your Mac with Apple Speech, Parakeet or Whisper. Nothing is uploaded. Free for macOS.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Digby">
+<meta property="og:title" content="Digby Transcriber: every word, on the page">
+<meta property="og:description" content="Interviews, lectures, meetings and videos, transcribed on your Mac. Speaker labels, subtitles, Word export. Nothing uploaded. Free for macOS.">
+<link rel="canonical" href="https://drwojakmd.github.io/transcriber/">
+<meta property="og:url" content="https://drwojakmd.github.io/transcriber/">
+<meta property="og:image" content="https://drwojakmd.github.io/transcriber/assets/transcriber-icon.png">
+<meta property="og:image:alt" content="The Digby Transcriber icon: a waveform on a lavender square">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#0C0B13">
+<link rel="icon" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/transcriber-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@200;300;400;500;600&family=Instrument+Sans:wght@400;500;600&family=Schibsted+Grotesk:wght@800&display=swap">
+<style>
+:root { --display: "Hanken Grotesk", "Helvetica Neue", Arial, sans-serif; --body: "Instrument Sans", -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --ink: #0C0B13; --ink-2: #15131F; --lav: #6A5C96; --lav-l: #BDB1E4; --lamp: #F2B98A; --paper: #F8F6FB; --fg: #17151F; --muted: #645F72; --card: #fff; --line: #E4E0EC;
+  --good: #2F7D5B }
+* { box-sizing: border-box; margin: 0 }
+html { background: var(--paper); color: var(--fg); font: 400 17px/1.55 var(--body); -webkit-font-smoothing: antialiased; scroll-behavior: smooth }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto } }
+a { color: inherit }
+img { max-width: 100%; height: auto; display: block }
+.wrap { width: min(1120px, calc(100% - 2 * max(28px, env(safe-area-inset-left, 0px)))); margin-inline: auto }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap }
+
+/* nav */
+nav.top { position: fixed; z-index: 10; inset: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 61.5px;
+  padding: 14px max(28px, env(safe-area-inset-right, 0px)) 14px max(28px, env(safe-area-inset-left, 0px)); color: #fff;
+  background: linear-gradient(rgba(12, 11, 19, .82), rgba(12, 11, 19, .55)); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px) }
+nav .links { display: flex; align-items: center; gap: 26px; font-size: 14.5px }
+nav .opt { text-decoration: none; color: rgba(255, 255, 255, .78) } nav .opt:hover { color: #fff }
+.btn { display: inline-flex; align-items: center; gap: 9px; padding: 14px 22px; border-radius: 999px; font: 600 16px/1 var(--body); text-decoration: none; transition: transform .2s, background .2s }
+.btn svg { width: 18px; height: 18px }
+.btn-light { background: #fff; color: var(--ink) } .btn-light:hover { transform: translateY(-1px); background: #F3EFFC }
+.btn-ghost { color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .35) } .btn-ghost:hover { background: rgba(255, 255, 255, .08) }
+.btn-small { padding: 10px 16px; font-size: 14px }
+@media (max-width: 760px) { nav .opt { display: none } }
+
+/* hero: the family hero's diagonal pan (115deg, ten stops, 300%, 30s), drifting a fifth of the way so it stays on its
+   opening colours, in lavender grey: deep violet ink, lavender, lilac and one warm lamp */
+.hero { position: relative; overflow: hidden; isolation: isolate; color: #fff; background: var(--ink); min-height: max(640px, 94svh); display: grid }
+.hero .art { position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(60% 70% at 18% 30%, rgba(255,255,255,.08), transparent 70%),
+    linear-gradient(115deg, #15131F, #3A3160, #6A5C96, #BDB1E4, #F2B98A, #7F7399, #2A2340, #15131F, #2A2340, #3A3160);
+  background-size: 100% 100%, 300% 300%; animation: c-pan 30s ease-in-out infinite alternate }
+.hero .art::after { content: ""; position: absolute; inset: auto 0 0; height: 30%; background: linear-gradient(180deg, transparent, rgba(10, 9, 16, .55)) }
+@keyframes c-pan { from { background-position: 0 0, 0% 0% } to { background-position: 0 0, 22% 22% } }
+.hero > * { opacity: 0; transform: translateY(14px); animation: rise .9s cubic-bezier(.2, .7, .2, 1) forwards }
+.hero .art { opacity: 1; transform: none; animation: c-pan 30s ease-in-out infinite alternate }
+@keyframes rise { to { opacity: 1; transform: none } }
+@media (prefers-reduced-motion: reduce) { .hero .art, .hero > * { animation: none; opacity: 1; transform: none } }
+.hero-inner { position: relative; align-self: end; padding-block: 150px 9vh; max-width: 980px; margin-left: max(calc((100% - 1120px) / 2), max(28px, env(safe-area-inset-left, 0px))) }
+.eyebrow { font: 500 13px/1 var(--body); letter-spacing: .14em; text-transform: uppercase; color: var(--lamp) }
+h1 { margin-top: 22px; font: 200 clamp(50px, 8.4vw, 124px)/.96 var(--display); letter-spacing: -.036em; max-width: 9.6em }
+h1 span { display: block } h1 .second { font-weight: 300; color: rgba(255, 255, 255, .93) }
+.hero .eyebrow { color: rgba(255, 255, 255, .72) }
+.lead { margin-top: 26px; font-size: clamp(17px, 1.6vw, 20px); color: rgba(255, 255, 255, .76); max-width: 32em }
+.ctas { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 34px }
+.hero .note { margin-top: 18px; font-size: 14px; color: rgba(255, 255, 255, .55) }
+
+/* chapters */
+section { padding: clamp(72px, 9vw, 120px) 0 }
+section.dark { background: var(--ink-2); color: #EEEAF6 }
+.num { font: 500 13px/1 var(--body); letter-spacing: .14em; text-transform: uppercase; color: var(--lav) }
+.dark .num { color: var(--lamp) }
+h2 { margin-top: 14px; font: 300 clamp(32px, 4.4vw, 52px)/1.08 var(--display); letter-spacing: -.03em; max-width: 18em }
+.sub { margin-top: 16px; color: var(--muted); max-width: 40em; font-size: 18px } .dark .sub { color: rgba(238, 234, 246, .7) }
+
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-top: 44px; counter-reset: s; padding: 0 }
+.steps li { list-style: none; padding: 26px; border-radius: 22px; background: var(--card); box-shadow: 0 1px 0 var(--line), 0 18px 40px rgba(30, 20, 60, .06) }
+.steps li::before { counter-increment: s; content: counter(s); display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: color-mix(in srgb, var(--lav) 14%, #fff); color: var(--lav); font-weight: 600 }
+.steps b { display: block; margin-top: 16px; font: 500 20px/1.2 var(--display) } .steps p { margin-top: 8px; color: var(--muted); font-size: 15.5px }
+@media (max-width: 860px) { .steps { grid-template-columns: 1fr } }
+
+/* app captures inside HTML-drawn windows */
+.shots { display: grid; grid-template-columns: 1.25fr 1fr; gap: 26px; margin-top: 48px; align-items: start }
+.shots.even { grid-template-columns: 1fr 1fr }
+figure.win { border-radius: 14px; overflow: hidden; background: #fff; box-shadow: 0 30px 70px rgba(20, 10, 40, .22), 0 0 0 1px rgba(0, 0, 0, .06) }
+.dark figure.win { box-shadow: 0 30px 70px rgba(0, 0, 0, .5), 0 0 0 1px rgba(255, 255, 255, .08) }
+.win .bar { height: 28px; display: flex; gap: 7px; align-items: center; padding-left: 12px; background: #F1EEF5 }
+.win .bar i { width: 10px; height: 10px; border-radius: 50%; background: #FF5F57 } .win .bar i + i { background: #FEBC2E } .win .bar i + i + i { background: #28C840 }
+figcaption { padding: 14px 18px; font-size: 14px; color: var(--muted); border-top: 1px solid var(--line) }
+.stack { display: grid; gap: 26px }
+@media (max-width: 860px) { .shots, .shots.even { grid-template-columns: 1fr } }
+
+/* model table */
+.models { width: 100%; margin-top: 40px; border-collapse: collapse; font-size: 16px }
+.models th, .models td { text-align: left; padding: 16px 12px; border-bottom: 1px solid rgba(238, 234, 246, .12); vertical-align: top }
+.models th { font: 500 13px/1 var(--body); letter-spacing: .1em; text-transform: uppercase; color: var(--lamp) }
+.models td:first-child { font-weight: 600; white-space: nowrap } .models td:first-child small { display: block; font-weight: 400; color: rgba(238, 234, 246, .55); font-size: 13.5px }
+.dots { white-space: nowrap; letter-spacing: 2px; color: var(--lav-l) } .dots s { text-decoration: none; color: rgba(238, 234, 246, .2) }
+.rec { display: inline-block; margin-left: 6px; padding: 3px 8px; border-radius: 99px; font: 500 11.5px/1.2 var(--body); background: rgba(242, 185, 138, .16); color: var(--lamp); vertical-align: 2px }
+.table-scroll { overflow-x: auto }
+.limits { margin-top: 26px; color: rgba(238, 234, 246, .7); font-size: 15.5px; max-width: 46em }
+
+/* feature tiles */
+.tiles { display: grid; grid-template-columns: repeat(6, 1fr); gap: 18px; margin-top: 44px }
+.tile { grid-column: span 2; padding: 28px; border-radius: 22px; background: var(--card); box-shadow: 0 1px 0 var(--line), 0 18px 40px rgba(30, 20, 60, .05) }
+.tile.t-3 { grid-column: span 3 } .tile.t-6 { grid-column: span 6 }
+.tile.dark { background: var(--ink); color: #EEEAF6 } .tile.dark p { color: rgba(238, 234, 246, .72) }
+.tile h3 { font: 500 21px/1.2 var(--display) } .tile p { margin-top: 10px; color: var(--muted); font-size: 15.5px }
+.tile .ic { width: 38px; height: 38px; margin-bottom: 16px; color: var(--lav) } .tile.dark .ic { color: var(--lamp) }
+@media (max-width: 960px) { .tile, .tile.t-3 { grid-column: span 3 } }
+@media (max-width: 640px) { .tiles { grid-template-columns: 1fr } .tile, .tile.t-3, .tile.t-6 { grid-column: auto } }
+
+
+/* faq */
+details.q { border-bottom: 1px solid var(--line); padding: 20px 0 } details.q:first-of-type { margin-top: 30px }
+details.q summary { cursor: pointer; font: 500 19px/1.3 var(--display); list-style: none } details.q summary::-webkit-details-marker { display: none }
+details.q summary::after { content: "+"; float: right; color: var(--lav) } details.q[open] summary::after { content: "–" }
+details.q p { margin-top: 10px; color: var(--muted); max-width: 46em }
+
+.final { text-align: center; background: radial-gradient(60% 90% at 50% 100%, rgba(106, 92, 150, .5), transparent 70%), var(--ink); color: #fff }
+.final h2 { margin-inline: auto } .final .ctas { justify-content: center } .final img.big { width: 128px; margin: 0 auto 26px }
+.final .fine { margin-top: 16px; font-size: 14px; color: rgba(255, 255, 255, .55) }
+
+footer { background: var(--ink); color: rgba(255, 255, 255, .6); font-size: 14px; padding: 30px 0 40px; border-top: 1px solid rgba(255, 255, 255, .06) }
+footer .row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px }
+footer nav { display: flex; gap: 20px; flex-wrap: wrap } footer a { text-decoration: none } footer a:hover { color: #fff }
+footer .mark { font: 800 18px/1 "Schibsted Grotesk", sans-serif; letter-spacing: -.05em; color: #fff; margin-right: 12px }
+
+/* dark mode: the paper chapters go dusk */
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --paper: #110F17; --fg: #EEEAF6; --muted: #A9A3B8; --card: #1C1925; --line: #2C2838 }
+  :root:not([data-theme="light"]) .steps li::before { background: #2A2540; color: var(--lav-l) } :root:not([data-theme="light"]) .num { color: var(--lav-l) }
+  :root:not([data-theme="light"]) .tile .ic { color: var(--lav-l) } :root:not([data-theme="light"]) .win .bar { background: #262230 }
+  :root:not([data-theme="light"]) details.q summary::after { color: var(--lav-l) } }
+:root[data-theme="dark"] { --paper: #110F17; --fg: #EEEAF6; --muted: #A9A3B8; --card: #1C1925; --line: #2C2838 }
+:root[data-theme="dark"] .steps li::before { background: #2A2540; color: var(--lav-l) } :root[data-theme="dark"] .num { color: var(--lav-l) }
+:root[data-theme="dark"] .tile .ic { color: var(--lav-l) } :root[data-theme="dark"] .win .bar { background: #262230 }
+:root[data-theme="dark"] details.q summary::after { color: var(--lav-l) }
+
+/* Digby lockup: one unit, sized in em off the wordmark (25px) so it scales without changing proportion */
+nav .brand.digby-lockup { display: inline-flex; align-items: baseline; flex: none; gap: 0; font-size: 25px; letter-spacing: normal; line-height: 1; white-space: nowrap; color: #fff; text-decoration: none }
+.digby-lockup .dg-mark { font: 800 1em/1 "Schibsted Grotesk", "Helvetica Neue", Arial, sans-serif; letter-spacing: -.05em; color: #fff; font-kerning: normal }
+.digby-lockup .dg-rule { align-self: center; flex: none; width: 1px; height: .72em; background: currentColor; opacity: .32; margin: 0 .56em 0 .6em; transform: translateY(.04em) }
+.digby-lockup .dg-product { font: 400 .68em/1 var(--display, "Hanken Grotesk", "Helvetica Neue", Arial, sans-serif); letter-spacing: .005em; color: rgba(255,255,255,.78) }
+@media (max-width: 760px) { .digby-lockup .dg-rule { margin: 0 .4em 0 .44em } .digby-lockup .dg-product { font-size: .6em; letter-spacing: .01em } }
+@media (max-width: 430px) { nav .brand.digby-lockup { font-size: clamp(16px, calc((100vw - 140px) / 8.6), 25px) } }
+@media (max-width: 900px) { nav.top .links .nav-opt { display: none } }
+/* Digby app switcher (works without JS; JS only adds close-on-outside/Escape) */
+nav .brandset { display: flex; align-items: center; gap: 6px; min-width: 0 }
+nav details.sw { position: static; border: 0; flex: none }
+nav details.sw > summary.sw-b { list-style: none; display: grid; place-items: center; justify-content: center; align-content: center; gap: 0; letter-spacing: normal; width: 28px; height: 28px; padding: 0; margin: 0; border-radius: 8px; cursor: pointer;
+  font: inherit; color: rgba(255, 255, 255, .72); transform: translateY(1px); transition: background .2s, color .2s }
+nav details.sw > summary.sw-b::-webkit-details-marker { display: none }
+nav details.sw > summary.sw-b::after { content: none; display: none }
+nav details.sw > summary.sw-b svg { width: 12px; height: 12px; transition: transform .25s }
+nav details.sw > summary.sw-b:hover, nav details.sw[open] > summary.sw-b { background: rgba(255, 255, 255, .12); color: #fff }
+nav details.sw[open] > summary.sw-b svg { transform: rotate(180deg) }
+nav details.sw > summary.sw-b:focus-visible { outline: 2px solid rgba(255, 255, 255, .8); outline-offset: 2px }
+.sw-p { position: absolute; z-index: 20; top: calc(100% - 4px); left: max(16px, env(safe-area-inset-left, 0px)); width: min(340px, calc(100vw - 32px));
+  display: grid; gap: 2px; padding: 8px; border-radius: 18px; background: #fff; color: #0E1726; font: 400 14px/1.35 var(--body, -apple-system, sans-serif);
+  box-shadow: 0 24px 60px rgba(4, 10, 25, .35), 0 0 0 1px rgba(14, 31, 61, .06); animation: sw-in .2s ease-out }
+@keyframes sw-in { from { opacity: 0; transform: translateY(-6px) } }
+.sw-p .sw-k { margin: 0; font-family: inherit; font-weight: 600; font-size: 10.5px; line-height: 1; letter-spacing: .14em; text-transform: uppercase; color: #5A6A80; padding: 10px 10px 8px }
+.sw-p a { display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 12px; text-decoration: none; color: inherit }
+.sw-p a:hover, .sw-p a:focus-visible { background: #F1F4F9; outline: none }
+.sw-p img { width: 40px; height: 40px; flex: none }
+.sw-p .sw-t { display: grid; gap: 2px; flex: 1; min-width: 0 }
+.sw-p b { font-weight: 600 } .sw-p i { font-style: normal; color: #5A6A80; font-size: 13px }
+.sw-p em { font-style: normal; font-size: 11.5px; white-space: nowrap; padding: 4px 8px; border-radius: 99px; color: #6A5C96; background: color-mix(in srgb, #6A5C96 12%, #fff) }
+.sw-p a.sw-all { color: #5A6A80; border-top: 1px solid #E6EAF0; border-radius: 0 0 12px 12px; margin-top: 4px; padding-block: 12px 10px }
+@media (min-width: 761px) { .sw-p { left: max(28px, env(safe-area-inset-left, 0px)) } }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .sw-p { background: #131B2A; color: #E6ECF5; box-shadow: 0 24px 60px rgba(0, 0, 0, .55), 0 0 0 1px rgba(255, 255, 255, .08) }
+  :root:not([data-theme="light"]) .sw-p a:hover { background: #1C2638 } :root:not([data-theme="light"]) .sw-k, :root:not([data-theme="light"]) .sw-p i, :root:not([data-theme="light"]) .sw-p a.sw-all { color: #95A3B8 }
+  :root:not([data-theme="light"]) .sw-p a.sw-all { border-color: rgba(255, 255, 255, .08) } :root:not([data-theme="light"]) .sw-p em { background: color-mix(in srgb, #6A5C96 26%, #131B2A); color: #BDB1E4 } }
+:root[data-theme="dark"] .sw-p { background: #131B2A; color: #E6ECF5; box-shadow: 0 24px 60px rgba(0, 0, 0, .55), 0 0 0 1px rgba(255, 255, 255, .08) }
+:root[data-theme="dark"] .sw-p a:hover { background: #1C2638 } :root[data-theme="dark"] .sw-k, :root[data-theme="dark"] .sw-p i, :root[data-theme="dark"] .sw-p a.sw-all { color: #95A3B8 }
+:root[data-theme="dark"] .sw-p a.sw-all { border-color: rgba(255, 255, 255, .08) } :root[data-theme="dark"] .sw-p em { background: color-mix(in srgb, #6A5C96 26%, #131B2A); color: #BDB1E4 }
+@media (prefers-reduced-motion: reduce) { .sw-p { animation: none } }
+@media (max-width: 430px) { nav .brand.digby-lockup { font-size: clamp(15px, calc((100vw - 176px) / 8.6), 25px) } nav details.sw > summary.sw-b { width: 26px; height: 26px } }
+@media (max-width: 430px) { nav.top { padding-left: max(18px, env(safe-area-inset-left, 0px)); padding-right: max(18px, env(safe-area-inset-right, 0px)) } nav.top .btn-small { padding: 9px 13px; font-size: 13px; flex: none } }
+/* footer theme switch (shared across the family) */
+footer nav { align-items: center }
+footer .theme { display: inline-grid; place-items: center; width: 30px; height: 30px; margin: -6px -6px -6px 0; padding: 0; border: 0; border-radius: 50%; background: none;
+  color: inherit; cursor: pointer; transition: color .2s, background-color .2s }
+footer .theme:hover { color: #fff; background: rgba(255, 255, 255, .06) }
+footer .theme:focus-visible { outline: 2px solid #F2C2A0; outline-offset: 2px }
+.theme svg { width: 15px; height: 15px; grid-area: 1 / 1 }
+.theme .sun { display: none }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .theme .sun { display: block } :root:not([data-theme="light"]) .theme .moon { display: none } }
+:root[data-theme="dark"] .theme .sun { display: block }
+:root[data-theme="dark"] .theme .moon { display: none }
+</style>
+<script>try { const t = localStorage.getItem("digby-theme"); if (t) document.documentElement.dataset.theme = t } catch (e) {}</script>
+</head>
+<body>
+<nav class="top" aria-label="Main">
+  <div class="brandset">
+  <a class="brand digby-lockup" href="../digby/" aria-label="Digby home">
+    <span class="dg-mark">Digby</span><span class="dg-rule" aria-hidden="true"></span><span class="dg-product">Transcriber</span>
+  </a>
+  <details class="sw">
+    <summary class="sw-b" aria-label="Digby apps" title="Digby apps"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5"/></svg></summary>
+    <div class="sw-p" role="group" aria-label="Digby apps">
+      <p class="sw-k">Digby apps</p>
+      <a href="../compressor/"><img src="../digby/assets/compressor-icon.png" alt="" width="40" height="40"><span class="sw-t"><b>Video Compressor</b><i>Make any video far smaller</i></span></a>
+      <a href="../downloader/"><img src="../digby/assets/downloader-icon.png" alt="" width="40" height="40"><span class="sw-t"><b>Video Downloader</b><i>Keep videos at the quality you choose</i></span></a>
+      <a href="../cleaner/"><img src="../digby/assets/cleaner-icon.png" alt="" width="40" height="40"><span class="sw-t"><b>Metadata Cleaner</b><i>See and remove what files say about you</i></span></a>
+      <a href="#top" aria-current="page"><img src="../digby/assets/transcriber-icon.png" alt="" width="40" height="40"><span class="sw-t"><b>Transcriber</b><i>Every word of a recording, on your Mac</i></span><em>You’re here</em></a>
+      <a class="sw-all" href="../digby/">All Digby apps <span aria-hidden="true">→</span></a>
+    </div>
+  </details>
+  </div>
+  <div class="links">
+    <a class="opt" href="#how">How it works</a><a class="opt" href="#models">Models</a><a class="opt" href="#features">Features</a><a class="opt" href="#faq">FAQ</a>
+    <a class="btn btn-light btn-small" href="#download">Download</a>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="art" aria-hidden="true"></div>
+  <div class="hero-inner">
+    <p class="eyebrow">Transcription for macOS · Free</p>
+    <h1><span>Every word,</span><span class="second">on the page.</span></h1>
+    <p class="lead">Drop in an interview, a lecture, a meeting or a video. Digby listens on your Mac and writes down every word, in paragraphs, with who said it and when. Nothing is uploaded.</p>
+    <div class="ctas">
+      <a class="btn btn-light" href="https://github.com/drwojakmd/digby-transcriber/releases/latest">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"/></svg>
+        Download for Mac</a>
+      <a class="btn btn-ghost" href="#models">Compare the models</a>
+    </div>
+    <p class="note">Works offline once a model is downloaded. Your recordings never leave your Mac.</p>
+  </div>
+</header>
+
+<main>
+  <section id="how">
+    <div class="wrap">
+      <p class="num">01 · How it works</p>
+      <h2>Drop a file in. Read it a minute later.</h2>
+      <p class="sub">No account, no settings to learn. Digby picks the best listener for the language, and tells you what it chose.</p>
+      <ol class="steps">
+        <li><b>Drop it in</b><p>Any recording or video macOS can play: voice memos, MP3, M4A, WAV, MP4, MOV. A whole folder works too. Your original is never changed.</p></li>
+        <li><b>Digby listens</b><p>A speech model runs on your Mac’s own chips. With nothing downloaded, Apple’s built-in listener starts straight away; a one-time download makes it faster and more accurate.</p></li>
+        <li><b>Read, check, save</b><p>Paragraphs with times and speakers. Click any time to hear that moment, fix a word, then save as text, Word or subtitles.</p></li>
+      </ol>
+      <div class="shots">
+        <figure class="win"><div class="bar"><i></i><i></i><i></i></div>
+          <picture><source srcset="assets/shots/transcript-dark.jpg" media="(prefers-color-scheme: dark)"><img src="assets/shots/transcript-light.jpg" alt="A transcript of a planning call in Digby Transcriber: paragraphs with times, speakers named Sarah and Tom, and buttons to copy, export and search" width="1520" height="1280" loading="lazy" decoding="async"></picture>
+          <figcaption>Paragraphs, times and speakers. Click a time to hear it; rename “Speaker 1” to a name once and it changes everywhere.</figcaption></figure>
+        <div class="stack">
+          <figure class="win"><div class="bar"><i></i><i></i><i></i></div>
+            <picture><source srcset="assets/shots/listen-dark.jpg" media="(prefers-color-scheme: dark)"><img src="assets/shots/listen-light.jpg" alt="The How Digby listens panel: language, model and speaker label choices, each with a plain sentence explaining it" width="1520" height="636" loading="lazy" decoding="async"></picture>
+            <figcaption>Every choice explained in one sentence. Leave it all on Automatic if you like.</figcaption></figure>
+          <figure class="win"><div class="bar"><i></i><i></i><i></i></div>
+            <picture><source srcset="assets/shots/needs-model-dark.jpg" media="(prefers-color-scheme: dark)"><img src="assets/shots/needs-model-light.jpg" alt="A Chinese recording: Digby explains that it needs Whisper Turbo, a 627 MB download, and offers to download it or use Apple Speech instead" width="1520" height="660" loading="lazy" decoding="async"></picture>
+            <figcaption>When a file needs something you haven’t got, Digby says what, why and how big.</figcaption></figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="dark" id="models">
+    <div class="wrap">
+      <p class="num">02 · Choose your listener</p>
+      <h2>The best speech models there are, explained in plain words.</h2>
+      <p class="sub">A “model” is the listener that turns speech into words. Some are faster, some more careful, some know more languages. Digby offers the best free ones, downloads only the ones you choose, and checks once a week whether they’ve been improved.</p>
+      <div class="table-scroll">
+      <table class="models">
+        <thead><tr><th>Model</th><th>Speed</th><th>Accuracy</th><th>Languages</th><th>Download</th></tr></thead>
+        <tbody>
+          <tr><td>Parakeet Ultra<span class="rec">Recommended</span><small>NVIDIA</small></td><td class="dots" aria-label="5 of 5">●●●●●</td><td class="dots" aria-label="5 of 5">●●●●●</td><td>English and 24 other European languages; spots which one</td><td>632 MB</td></tr>
+          <tr><td>Parakeet English<small>NVIDIA</small></td><td class="dots" aria-label="5 of 5">●●●●●</td><td class="dots" aria-label="5 of 5">●●●●●</td><td>English; best with quiet or mumbled speech</td><td>480 MB</td></tr>
+          <tr><td>Whisper Turbo<small>OpenAI</small></td><td class="dots" aria-label="3 of 5">●●●<s>●●</s></td><td class="dots" aria-label="4 of 5">●●●●<s>●</s></td><td>99 languages, including Chinese, Japanese, Arabic and Hindi; spots which one</td><td>627 MB</td></tr>
+          <tr><td>Whisper Large<small>OpenAI</small></td><td class="dots" aria-label="1 of 5">●<s>●●●●</s></td><td class="dots" aria-label="5 of 5">●●●●●</td><td>99 languages; most careful with accents and noise</td><td>3.1 GB</td></tr>
+          <tr><td>Whisper Small<small>OpenAI</small></td><td class="dots" aria-label="4 of 5">●●●●<s>●</s></td><td class="dots" aria-label="2 of 5">●●<s>●●●</s></td><td>99 languages; light, for older Macs</td><td>486 MB</td></tr>
+          <tr><td>Apple Speech<small>Built into macOS 26</small></td><td class="dots" aria-label="4 of 5">●●●●<s>●</s></td><td class="dots" aria-label="3 of 5">●●●<s>●●</s></td><td>Apple’s languages; you choose which</td><td>None</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p class="limits">Speed and accuracy are compared with each other, not absolute. Every model runs on your Mac; the files come from Hugging Face, where the makers publish them. If Hugging Face is slow or blocked where you are, Digby can download from a mirror instead.</p>
+      <div class="shots even">
+        <figure class="win"><div class="bar"><i></i><i></i><i></i></div>
+          <picture><source srcset="assets/shots/models-dark.jpg" media="(prefers-color-scheme: dark)"><img src="assets/shots/models-light.jpg" alt="Model cards for Parakeet Ultra and Whisper Turbo with speed and accuracy dots, pros and cons, and download, update and remove buttons" width="1520" height="1388" loading="lazy" decoding="async"></picture>
+          <figcaption>Pros and cons for each, the size up front, and an update button when a better version is out.</figcaption></figure>
+        <div class="tiles" style="margin-top:0;grid-template-columns:1fr">
+          <div class="tile dark" style="grid-column:auto"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg><h3>Automatic picks for you</h3><p>English or French? Parakeet. Chinese or Arabic? Whisper. Nothing downloaded? Apple Speech, in your Mac’s language. You can always choose yourself.</p></div>
+          <div class="tile dark" style="grid-column:auto"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg><h3>Improvements, when they arrive</h3><p>Once a week Digby asks Hugging Face whether your models’ files have changed. Nothing about you or your recordings is sent. Update with one click, or let it happen by itself.</p></div>
+          <div class="tile dark" style="grid-column:auto"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.5 3.4 7.8 8 9 4.6-1.2 8-4.5 8-9V6z"/></svg><h3>Honest about limits</h3><p>Options that can’t do a job are greyed out with the reason, like “Parakeet doesn’t understand Japanese”. No silent guesses.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="wrap">
+      <p class="num">03 · Simple to start, deep when you need it</p>
+      <h2>Everything you do with a transcript.</h2>
+      <div class="tiles">
+        <div class="tile"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 19c0-3 2.2-5 5-5s5 2 5 5M14 18c.3-2.3 1.6-3.8 3-3.8 1.8 0 3 1.6 3 3.8"/></svg><h3>Who said what</h3><p>Speaker labels mark each paragraph Speaker 1, Speaker 2… Rename them once and every paragraph and export updates.</p></div>
+        <div class="tile"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m10 8.5 5 3.5-5 3.5z"/></svg><h3>Hear any moment</h3><p>Click a time and the recording plays from there, with the paragraph highlighted as it goes. Slow it down or speed it up.</p></div>
+        <div class="tile"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg><h3>Fix it, keep the original</h3><p>Correct a paragraph by double-clicking it. What the model heard is kept underneath, so you can always put it back.</p></div>
+        <div class="tile t-3"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg><h3>Find anything</h3><p>Search inside a transcript with every match highlighted, or search across all your transcripts from the sidebar.</p></div>
+        <div class="tile t-3"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h10l6 6v10H4z"/><path d="M14 4v6h6"/></svg><h3>Try another model</h3><p>Not happy with a result? Transcribe the same file again with a different model, or add speaker labels afterwards.</p></div>
+        <div class="tile t-6 dark"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M7 13h4M13 13h4M7 10h10"/></svg><h3>Subtitles that read well</h3><p>SRT and VTT subtitles are built from the exact time of every word: two balanced lines at most, 42 characters a line by default (the broadcast standard), never on screen too long, and never overlapping. Speaker names appear when the voice changes.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="dark" id="formats">
+    <div class="wrap">
+      <p class="num">04 · Files in, files out</p>
+      <h2>Bring a recording. Leave with the format you need.</h2>
+      <table class="models">
+        <thead><tr><th>Save as</th><th>Good for</th></tr></thead>
+        <tbody>
+          <tr><td>Plain text</td><td>Anywhere. With times and speakers if you want them.</td></tr>
+          <tr><td>Word document</td><td>Word, Pages or Google Docs, with speaker names in bold.</td></tr>
+          <tr><td>Subtitles (SRT, VTT)</td><td>VLC, QuickTime, Premiere, Final Cut, YouTube and web pages.</td></tr>
+          <tr><td>Markdown</td><td>Notes apps such as Obsidian or Notion.</td></tr>
+          <tr><td>Data (JSON)</td><td>Every word with its exact time, for your own scripts.</td></tr>
+        </tbody>
+      </table>
+      <p class="limits">Digby opens anything macOS can play: MP3, M4A, AAC, WAV, AIFF, FLAC, MP4, MOV and more. MKV, WebM, OGG and WMA files need converting first, and Digby says so rather than failing quietly. Turn on “Save a copy next to the original” and each transcript also lands beside its recording, never replacing a file that’s already there.</p>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="wrap">
+      <p class="num">05 · Questions</p>
+      <h2>Good to know.</h2>
+      <details class="q"><summary>Does Digby upload my recordings?</summary><p>No. Transcription happens entirely on your Mac. Digby only goes online to download the models you choose and, if you allow it, to check once a week whether those models have been improved. Neither sends anything about you or your files.</p></details>
+      <details class="q"><summary>Which model should I use?</summary><p>Leave it on Automatic. For English and other European languages Digby uses Parakeet Ultra if you have it; for other languages, Whisper Turbo. With nothing downloaded, Apple Speech works straight away on macOS 26.</p></details>
+      <details class="q"><summary>How fast is it?</summary><p>It depends on the model and your Mac. Parakeet is the quickest by far and Whisper Large the slowest. The first time after a download takes a minute or two extra while the model is prepared for your Mac’s chips; after that it starts at once. Digby shows how long is left while it works.</p></details>
+      <details class="q"><summary>How accurate are speaker labels?</summary><p>Good with clear voices, less so when people sound alike or talk over each other. Rename or correct anything that’s off; your changes stay with the transcript.</p></details>
+      <details class="q"><summary>What does it use under the hood?</summary><p>NVIDIA’s Parakeet through FluidAudio, OpenAI’s Whisper through WhisperKit, and Apple’s own speech recogniser, all running with Core ML on your Mac. Speaker labels use pyannote and WeSpeaker models. Digby is free and open source (MIT).</p></details>
+    </div>
+  </section>
+
+  <section class="final" id="download">
+    <div class="wrap">
+      <img class="big" src="assets/transcriber-icon.png" alt="" width="128" height="128">
+      <h2>Every word, on the page.</h2>
+      <div class="ctas" style="margin-top:30px">
+        <a class="btn btn-light" href="https://github.com/drwojakmd/digby-transcriber/releases/latest">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"/></svg>
+          Download for Mac</a>
+      </div>
+      <p class="fine">Free · Apple silicon · macOS 14 or later (Apple Speech needs macOS 26)</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap row">
+    <span><span class="mark">Digby</span>© 2026 Digby</span>
+    <nav aria-label="Footer">
+      <a href="../digby/">All apps</a>
+      <a href="../digby/privacy.html">Privacy</a>
+      <a href="https://github.com/drwojakmd/digby-transcriber">Source code</a>
+      <a href="https://github.com/drwojakmd/digby-transcriber/releases">Release notes</a>
+      <button class="theme" type="button" aria-label="Switch to dark mode" title="Switch to dark mode">
+        <svg class="moon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 9.6A5.6 5.6 0 0 1 6.4 2.5a5.6 5.6 0 1 0 7.1 7.1Z"/></svg>
+        <svg class="sun" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="2.8"/><path d="M8 1.5v1.3M8 13.2v1.3M1.5 8h1.3M13.2 8h1.3M3.4 3.4l.9.9M11.7 11.7l.9.9M3.4 12.6l.9-.9M11.7 4.3l.9-.9"/></svg>
+      </button>
+    </nav>
+  </div>
+</footer>
+<script src="../digby/assets/theme.js"></script>
+<script>
+// Switcher: close on outside click or Escape (it works without this).
+document.addEventListener("click", e => { const d = document.querySelector("details.sw"); if (d && d.open && !d.contains(e.target)) d.open = false })
+document.addEventListener("keydown", e => { if (e.key === "Escape") { const d = document.querySelector("details.sw"); if (d) d.open = false } })
+</script>
+</body>
+</html>

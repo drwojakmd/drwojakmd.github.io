@@ -26,10 +26,10 @@
 <main class="doc">
   <div class="wrap narrow">
     <h1>Privacy</h1>
-    <p class="updated">Last updated 16 November 2026</p>
+    <p class="updated">Last updated 30 November 2026</p>
 
     <h2>The short version</h2>
-    <p>Digby apps have no accounts and no analytics. Your videos stay on your Mac. Nothing is sold, shared or tracked.</p>
+    <p>Digby apps have no accounts and no analytics. Your videos, files and recordings stay on your Mac. Nothing is sold, shared or tracked.</p>
 
     <h2>Digby Video Compressor</h2>
     <ul>
@@ -47,6 +47,22 @@
       <li>Diagnostic reports are never sent automatically. “Copy Report” puts one on your clipboard, with links, cookies and your user name removed, so you decide whether to share it and with whom.</li>
     </ul>
 
+    <h2>Digby Metadata Cleaner</h2>
+    <ul>
+      <li>Everything happens on your Mac and it works offline. <strong>Your files are never uploaded.</strong></li>
+      <li>The only exception is optional: if you press “Show on Map” for a photo with a location, macOS loads map pictures from Apple for that area.</li>
+      <li>There’s no account and no analytics.</li>
+    </ul>
+
+    <h2>Digby Transcriber</h2>
+    <ul>
+      <li>Transcription happens entirely on your Mac. <strong>Your recordings and transcripts are never uploaded.</strong></li>
+      <li>It goes online only to download the speech models you choose, from Hugging Face (huggingface.co) or, if you pick it in Settings, the hf-mirror.com mirror.</li>
+      <li>If you leave “Check once a week” on, it asks the same site for the list of your models’ files to see whether they’ve been improved. Nothing about you or your recordings is sent.</li>
+      <li>Apple Speech is part of macOS. The first time you use a language, macOS may download Apple’s speech files for it.</li>
+      <li>Transcripts are kept in your Library folder on this Mac. There’s no account and no analytics.</li>
+    </ul>
+
     <h2>This website</h2>
     <ul>
       <li>No cookies, no analytics and no tracking.</li>
@@ -56,7 +72,7 @@
     </ul>
 
     <h2 id="contact">Questions</h2>
-    <p>Open an issue on GitHub for the <a href="https://github.com/drwojakmd/digby-video-compressor/issues">Compressor</a> or the <a href="https://github.com/drwojakmd/digby-video-downloader/issues">Downloader</a>.</p>
+    <p>Open an issue on GitHub for the <a href="https://github.com/drwojakmd/digby-video-compressor/issues">Compressor</a>, the <a href="https://github.com/drwojakmd/digby-video-downloader/issues">Downloader</a>, the <a href="https://github.com/drwojakmd/digby-metadata-cleaner/issues">Metadata Cleaner</a> or the <a href="https://github.com/drwojakmd/digby-transcriber/issues">Transcriber</a>.</p>
   </div>
 </main>
 
@@ -68,6 +84,8 @@
         <a href="./">Home</a>
         <a href="../compressor/">Compressor</a>
         <a href="../downloader/">Downloader</a>
+        <a href="../cleaner/">Metadata Cleaner</a>
+        <a href="../transcriber/">Transcriber</a>
         <a href="https://github.com/drwojakmd">GitHub</a>
         <button class="theme" type="button" aria-label="Switch to dark mode" title="Switch to dark mode">
           <svg class="moon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 9.6A5.6 5.6 0 0 1 6.4 2.5a5.6 5.6 0 1 0 7.1 7.1Z"/></svg>

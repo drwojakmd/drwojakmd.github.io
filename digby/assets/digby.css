@@ -205,6 +205,12 @@ footer{border-top:4px solid transparent;border-image:linear-gradient(90deg,#FF4D
 /* Metadata Cleaner (clay rose), added 2026-11 */
 .card.mc{--accent:#9B4F4A;--glow:rgba(205,161,156,.6);--stage:linear-gradient(170deg,#F2DFDC 0%,#F7EEEC 55%,#F6EEDF 100%)}
 .mc .shot .win > picture img { display: block; width: 100% }
-@media (min-width: 1100px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)) } }
+/* four apps: two by two on every width above phones (three columns left the fourth card alone) */
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .card.mc{--accent:#E0A8A2;--stage:linear-gradient(170deg,#2E1A1B 0%,#111B30 60%,#2A2620 100%)}}
 :root[data-theme="dark"] .card.mc{--accent:#E0A8A2;--stage:linear-gradient(170deg,#2E1A1B 0%,#111B30 60%,#2A2620 100%)}
+
+/* Transcriber (lavender grey), added 2026-11 */
+.card.tr{--accent:#6A5C96;--glow:rgba(179,169,201,.6);--stage:linear-gradient(170deg,#E6E1F0 0%,#F1EEF6 55%,#F6EEDF 100%)}
+.tr .shot .win > picture img { display: block; width: 100% }
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .card.tr{--accent:#BDB1E4;--stage:linear-gradient(170deg,#1F1A30 0%,#111B30 60%,#2A2620 100%)}}
+:root[data-theme="dark"] .card.tr{--accent:#BDB1E4;--stage:linear-gradient(170deg,#1F1A30 0%,#111B30 60%,#2A2620 100%)}
