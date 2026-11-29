@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Digby Metadata Cleaner</title>
+<meta name="description" content="Drop in a photo, PDF, Word file, video or song and see everything it says about you, in plain English. Remove what you choose, and get a cleaned copy that Digby has checked. Free for macOS.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Digby">
+<meta property="og:title" content="Digby Metadata Cleaner: see what your files say about you">
+<meta property="og:description" content="Location, names, serial numbers, edit history, hidden previews. See it, remove it, and get proof it's gone. Free for macOS.">
+<link rel="canonical" href="https://drwojakmd.github.io/cleaner/">
+<meta property="og:url" content="https://drwojakmd.github.io/cleaner/">
+<meta property="og:image" content="https://drwojakmd.github.io/cleaner/assets/cleaner-icon.png">
+<meta property="og:image:alt" content="The Digby Metadata Cleaner icon: a magnifying glass with a tick on a clay-rose square">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#110B0C">
+<link rel="icon" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/cleaner-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@200;300;400;500;600&family=Instrument+Sans:wght@400;500;600&family=Schibsted+Grotesk:wght@800&display=swap">
+<style>
+:root { --display: "Hanken Grotesk", "Helvetica Neue", Arial, sans-serif; --body: "Instrument Sans", -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --ink: #110B0C; --ink-2: #1D1314; --rose: #9B4F4A; --rose-l: #E0A8A2; --lamp: #F2B98A; --paper: #FBF6F3; --fg: #1E1517; --muted: #6E5F60; --card: #fff; --line: #EADFDB;
+  --reveals: #BC2D27; --good: #2F7D5B }
+* { box-sizing: border-box; margin: 0 }
+html { background: var(--paper); color: var(--fg); font: 400 17px/1.55 var(--body); -webkit-font-smoothing: antialiased; scroll-behavior: smooth }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto } }
+a { color: inherit }
+img { max-width: 100%; display: block }
+.wrap { width: min(1120px, calc(100% - 2 * max(28px, env(safe-area-inset-left, 0px)))); margin-inline: auto }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap }
+
+/* nav */
+nav.top { position: fixed; z-index: 10; inset: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 61.5px;
+  padding: 14px max(28px, env(safe-area-inset-right, 0px)) 14px max(28px, env(safe-area-inset-left, 0px)); color: #fff;
+  background: linear-gradient(rgba(17, 11, 12, .82), rgba(17, 11, 12, .55)); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px) }
+nav .links { display: flex; align-items: center; gap: 26px; font-size: 14.5px }
+nav .opt { text-decoration: none; color: rgba(255, 255, 255, .78) } nav .opt:hover { color: #fff }
+.btn { display: inline-flex; align-items: center; gap: 9px; padding: 14px 22px; border-radius: 999px; font: 600 16px/1 var(--body); text-decoration: none; transition: transform .2s, background .2s }
+.btn svg { width: 18px; height: 18px }
+.btn-light { background: #fff; color: var(--ink) } .btn-light:hover { transform: translateY(-1px); background: #FFF2EA }
+.btn-ghost { color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .35) } .btn-ghost:hover { background: rgba(255, 255, 255, .08) }
+.btn-small { padding: 10px 16px; font-size: 14px }
+@media (max-width: 760px) { nav .opt { display: none } }
+
+/* hero: a dark room, one warm lamp, a file under the glass */
+.hero { position: relative; overflow: hidden; color: #fff; background: var(--ink); padding: clamp(140px, 18vw, 210px) 0 clamp(90px, 11vw, 140px) }
+.hero .art { position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(42% 60% at 78% 36%, rgba(242, 185, 138, .42), transparent 70%),
+              radial-gradient(70% 70% at 70% 110%, rgba(155, 79, 74, .55), transparent 70%),
+              linear-gradient(180deg, #110B0C 0%, #1D1314 55%, #2E1B1B 100%) }
+.hero .art::after { content: ""; position: absolute; right: clamp(-40px, 6vw, 120px); top: 26%; width: clamp(220px, 30vw, 380px); aspect-ratio: 3 / 4; border-radius: 22px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, .14), rgba(255, 255, 255, .03)); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14), 0 40px 80px rgba(0, 0, 0, .45);
+  transform: rotate(-6deg) }
+.hero .tags { position: absolute; right: clamp(-20px, 8vw, 160px); top: 34%; display: grid; gap: 10px; font: 500 13px/1 var(--body); transform: rotate(-6deg) }
+.hero .tags span { justify-self: start; padding: 8px 12px; border-radius: 99px; background: rgba(255, 255, 255, .1); color: rgba(255, 255, 255, .86); backdrop-filter: blur(6px);
+  animation: drift 7s ease-in-out infinite alternate }
+.hero .tags span:nth-child(2n) { animation-delay: -2s } .hero .tags span:nth-child(3n) { animation-delay: -4s }
+.hero .tags span b { color: var(--lamp); font-weight: 600 }
+.hero .tags .gone { text-decoration: line-through; text-decoration-color: var(--rose-l); opacity: .55 }
+@keyframes drift { to { transform: translateX(10px) } }
+@media (prefers-reduced-motion: reduce) { .hero .tags span { animation: none } }
+@media (max-width: 860px) { .hero .tags, .hero .art::after { display: none } }
+.hero-inner { position: relative; max-width: 640px; margin-left: max(calc((100% - 1120px) / 2), max(28px, env(safe-area-inset-left, 0px))) }
+.eyebrow { font: 500 13px/1 var(--body); letter-spacing: .14em; text-transform: uppercase; color: var(--lamp) }
+h1 { margin-top: 22px; font: 300 clamp(42px, 6.6vw, 80px)/1.02 var(--display); letter-spacing: -.035em }
+h1 span { display: block } h1 .second { color: var(--rose-l) }
+.lead { margin-top: 26px; font-size: clamp(17px, 1.6vw, 20px); color: rgba(255, 255, 255, .76); max-width: 32em }
+.ctas { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 34px }
+.hero .note { margin-top: 18px; font-size: 14px; color: rgba(255, 255, 255, .55) }
+
+/* chapters */
+section { padding: clamp(72px, 9vw, 120px) 0 }
+section.dark { background: var(--ink-2); color: #F4EAE7 }
+.num { font: 500 13px/1 var(--body); letter-spacing: .14em; text-transform: uppercase; color: var(--rose) }
+.dark .num { color: var(--lamp) }
+h2 { margin-top: 14px; font: 300 clamp(32px, 4.4vw, 52px)/1.08 var(--display); letter-spacing: -.03em; max-width: 18em }
+.sub { margin-top: 16px; color: var(--muted); max-width: 40em; font-size: 18px } .dark .sub { color: rgba(244, 234, 231, .7) }
+
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-top: 44px; counter-reset: s }
+.steps li { list-style: none; padding: 26px; border-radius: 22px; background: var(--card); box-shadow: 0 1px 0 var(--line), 0 18px 40px rgba(60, 25, 20, .06) }
+.steps li::before { counter-increment: s; content: counter(s); display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: color-mix(in srgb, var(--rose) 14%, #fff); color: var(--rose); font-weight: 600 }
+.steps b { display: block; margin-top: 16px; font: 500 20px/1.2 var(--display) } .steps p { margin-top: 8px; color: var(--muted); font-size: 15.5px }
+@media (max-width: 860px) { .steps { grid-template-columns: 1fr } }
+
+/* app captures inside HTML-drawn windows */
+.shots { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; margin-top: 48px; align-items: start }
+figure.win { border-radius: 14px; overflow: hidden; background: #fff; box-shadow: 0 30px 70px rgba(40, 10, 10, .25), 0 0 0 1px rgba(0, 0, 0, .06) }
+.dark figure.win { box-shadow: 0 30px 70px rgba(0, 0, 0, .5), 0 0 0 1px rgba(255, 255, 255, .08) }
+.win .bar { height: 28px; display: flex; gap: 7px; align-items: center; padding-left: 12px; background: #F3EEEC }
+.win .bar i { width: 10px; height: 10px; border-radius: 50%; background: #FF5F57 } .win .bar i + i { background: #FEBC2E } .win .bar i + i + i { background: #28C840 }
+figcaption { padding: 14px 18px; font-size: 14px; color: var(--muted); border-top: 1px solid var(--line) }
+@media (max-width: 860px) { .shots { grid-template-columns: 1fr } }
+
+/* feature tiles */
+.tiles { display: grid; grid-template-columns: repeat(6, 1fr); gap: 18px; margin-top: 44px }
+.tile { grid-column: span 2; padding: 28px; border-radius: 22px; background: var(--card); box-shadow: 0 1px 0 var(--line), 0 18px 40px rgba(60, 25, 20, .05) }
+.tile.t-3 { grid-column: span 3 } .tile.t-6 { grid-column: span 6 }
+.tile.dark { background: var(--ink); color: #F4EAE7 } .tile.dark p { color: rgba(244, 234, 231, .72) }
+.tile h3 { font: 500 21px/1.2 var(--display) } .tile p { margin-top: 10px; color: var(--muted); font-size: 15.5px }
+.tile .ic { width: 38px; height: 38px; margin-bottom: 16px; color: var(--rose) } .tile.dark .ic { color: var(--lamp) }
+@media (max-width: 960px) { .tile, .tile.t-3 { grid-column: span 3 } }
+@media (max-width: 640px) { .tiles { grid-template-columns: 1fr } .tile, .tile.t-3, .tile.t-6 { grid-column: auto } }
+
+/* formats */
+table { width: 100%; margin-top: 36px; border-collapse: collapse; font-size: 16px }
+th, td { text-align: left; padding: 16px 12px; border-bottom: 1px solid rgba(244, 234, 231, .12); vertical-align: top }
+th { font: 500 13px/1 var(--body); letter-spacing: .1em; text-transform: uppercase; color: var(--lamp) }
+td:first-child { font-weight: 600; width: 32% }
+.limits { margin-top: 26px; color: rgba(244, 234, 231, .7); font-size: 15.5px; max-width: 46em }
+
+/* faq */
+details.q { border-bottom: 1px solid var(--line); padding: 20px 0 } details.q:first-of-type { margin-top: 30px }
+details.q summary { cursor: pointer; font: 500 19px/1.3 var(--display); list-style: none } details.q summary::-webkit-details-marker { display: none }
+details.q summary::after { content: "+"; float: right; color: var(--rose) } details.q[open] summary::after { content: "–" }
+details.q p { margin-top: 10px; color: var(--muted); max-width: 46em }
+
+.final { text-align: center; background: radial-gradient(60% 90% at 50% 100%, rgba(155, 79, 74, .45), transparent 70%), var(--ink); color: #fff }
+.final h2 { margin-inline: auto } .final .ctas { justify-content: center } .final img.big { width: 128px; margin: 0 auto 26px }
+.final .fine { margin-top: 16px; font-size: 14px; color: rgba(255, 255, 255, .55) }
+
+footer { background: var(--ink); color: rgba(255, 255, 255, .6); font-size: 14px; padding: 30px 0 40px; border-top: 1px solid rgba(255, 255, 255, .06) }
+footer .row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px }
+footer nav { display: flex; gap: 20px; flex-wrap: wrap } footer a { text-decoration: none } footer a:hover { color: #fff }
+footer .mark { font: 800 18px/1 "Schibsted Grotesk", sans-serif; letter-spacing: -.05em; color: #fff; margin-right: 12px }
+
+/* dark mode: the paper chapters go dusk */
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --paper: #170F10; --fg: #F2E8E5; --muted: #B5A3A1; --card: #22181A; --line: #33262A }
+  :root:not([data-theme="light"]) .steps li::before { background: #3A2426; color: var(--rose-l) } :root:not([data-theme="light"]) .num { color: var(--rose-l) }
+  :root:not([data-theme="light"]) .tile .ic { color: var(--rose-l) } :root:not([data-theme="light"]) .win .bar { background: #2A2023 } }
+:root[data-theme="dark"] { --paper: #170F10; --fg: #F2E8E5; --muted: #B5A3A1; --card: #22181A; --line: #33262A }
+:root[data-theme="dark"] .steps li::before { background: #3A2426; color: var(--rose-l) } :root[data-theme="dark"] .num { color: var(--rose-l) }
+:root[data-theme="dark"] .tile .ic { color: var(--rose-l) } :root[data-theme="dark"] .win .bar { background: #2A2023 }
+
+/* Digby header lockup */
+/* Digby lockup: one unit, sized in em off the wordmark (25px) so it scales without changing proportion */
+nav .brand.digby-lockup { display: inline-flex; align-items: baseline; flex: none; gap: 0; font-size: 25px; letter-spacing: normal; line-height: 1; white-space: nowrap; color: #fff; text-decoration: none }
+.digby-lockup .dg-mark { font: 800 1em/1 "Schibsted Grotesk", "Helvetica Neue", Arial, sans-serif; letter-spacing: -.05em; color: #fff; font-kerning: normal }
+.digby-lockup .dg-rule { align-self: center; flex: none; width: 1px; height: .72em; background: currentColor; opacity: .32; margin: 0 .56em 0 .6em; transform: translateY(.04em) }
+.digby-lockup .dg-product { font: 400 .68em/1 var(--display, "Hanken Grotesk", "Helvetica Neue", Arial, sans-serif); letter-spacing: .005em; color: rgba(255,255,255,.78) }
+@media (max-width: 760px) { .digby-lockup .dg-rule { margin: 0 .4em 0 .44em } .digby-lockup .dg-product { font-size: .6em; letter-spacing: .01em } }
+/* small phones: the whole lockup shrinks with the viewport (full size down to ~360px), never drops the product name */
+@media (max-width: 430px) { nav .brand.digby-lockup { font-size: clamp(16px, calc((100vw - 140px) / 8.6), 25px) } }
+/* nav links match the Compressor: all five on desktop, "How it works" drops first, text links hide on phones */
+@media (max-width: 900px) { nav.top .links .nav-opt { display: none } }
+/* Digby app switcher: a small chevron after the lockup opens the family list (works without JS; JS only adds close-on-outside/Escape).
+   The panel is positioned against the fixed nav, so it sits at the page edge on every width. */
+nav .brandset { display: flex; align-items: center; gap: 6px; min-width: 0 }
+nav details.sw { position: static; border: 0; flex: none }
+nav details.sw > summary.sw-b { list-style: none; display: grid; place-items: center; justify-content: center; align-content: center; gap: 0; letter-spacing: normal; width: 28px; height: 28px; padding: 0; margin: 0; border-radius: 8px; cursor: pointer;
+  font: inherit; color: rgba(255, 255, 255, .72); transform: translateY(1px); transition: background .2s, color .2s }
+nav details.sw > summary.sw-b::-webkit-details-marker { display: none }
+nav details.sw > summary.sw-b::after { content: none; display: none }
+nav details.sw > summary.sw-b svg { width: 12px; height: 12px; transition: transform .25s }
+nav details.sw > summary.sw-b:hover, nav details.sw[open] > summary.sw-b { background: rgba(255, 255, 255, .12); color: #fff }
+nav details.sw[open] > summary.sw-b svg { transform: rotate(180deg) }
+nav details.sw > summary.sw-b:focus-visible { outline: 2px solid rgba(255, 255, 255, .8); outline-offset: 2px }
+.sw-p { position: absolute; z-index: 20; top: calc(100% - 4px); left: max(16px, env(safe-area-inset-left, 0px)); width: min(340px, calc(100vw - 32px));
+  display: grid; gap: 2px; padding: 8px; border-radius: 18px; background: #fff; color: #0E1726; font: 400 14px/1.35 var(--body, -apple-system, sans-serif);
+  box-shadow: 0 24px 60px rgba(4, 10, 25, .35), 0 0 0 1px rgba(14, 31, 61, .06); animation: sw-in .2s ease-out }
+@keyframes sw-in { from { opacity: 0; transform: translateY(-6px) } }
+.sw-p .sw-k { margin: 0; font-family: inherit; font-weight: 600; font-size: 10.5px; line-height: 1; letter-spacing: .14em; text-transform: uppercase; color: #5A6A80; padding: 10px 10px 8px }
+.sw-p a { display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 12px; text-decoration: none; color: inherit }
+.sw-p a:hover, .sw-p a:focus-visible { background: #F1F4F9; outline: none }
+.sw-p img { width: 40px; height: 40px; flex: none }
+.sw-p .sw-t { display: grid; gap: 2px; flex: 1; min-width: 0 }
+.sw-p b { font-weight: 600 } .sw-p i { font-style: normal; color: #5A6A80; font-size: 13px }
+.sw-p em { font-style: normal; font-size: 11.5px; white-space: nowrap; padding: 4px 8px; border-radius: 99px; color: #9B4F4A; background: color-mix(in srgb, #9B4F4A 12%, #fff) }
+.sw-p a.sw-all { color: #5A6A80; border-top: 1px solid #E6EAF0; border-radius: 0 0 12px 12px; margin-top: 4px; padding-block: 12px 10px }
+@media (min-width: 761px) { .sw-p { left: max(28px, env(safe-area-inset-left, 0px)) } }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .sw-p { background: #131B2A; color: #E6ECF5; box-shadow: 0 24px 60px rgba(0, 0, 0, .55), 0 0 0 1px rgba(255, 255, 255, .08) }
+  :root:not([data-theme="light"]) .sw-p a:hover { background: #1C2638 } :root:not([data-theme="light"]) .sw-k, :root:not([data-theme="light"]) .sw-p i, :root:not([data-theme="light"]) .sw-p a.sw-all { color: #95A3B8 }
+  :root:not([data-theme="light"]) .sw-p a.sw-all { border-color: rgba(255, 255, 255, .08) } :root:not([data-theme="light"]) .sw-p em { background: color-mix(in srgb, #9B4F4A 22%, #131B2A); color: #E0A8A2 } }
+:root[data-theme="dark"] .sw-p { background: #131B2A; color: #E6ECF5; box-shadow: 0 24px 60px rgba(0, 0, 0, .55), 0 0 0 1px rgba(255, 255, 255, .08) }
+:root[data-theme="dark"] .sw-p a:hover { background: #1C2638 } :root[data-theme="dark"] .sw-k, :root[data-theme="dark"] .sw-p i, :root[data-theme="dark"] .sw-p a.sw-all { color: #95A3B8 }
+:root[data-theme="dark"] .sw-p a.sw-all { border-color: rgba(255, 255, 255, .08) } :root[data-theme="dark"] .sw-p em { background: color-mix(in srgb, #9B4F4A 22%, #131B2A); color: #E0A8A2 }
+@media (prefers-reduced-motion: reduce) { .sw-p { animation: none } }
+/* small phones: the lockup shrinks with the viewport, leaving room for the chevron and Download */
+@media (max-width: 430px) { nav .brand.digby-lockup { font-size: clamp(15px, calc((100vw - 176px) / 8.6), 25px) } nav details.sw > summary.sw-b { width: 26px; height: 26px } }
+/* nav layout on small phones: tighter edges, compact button */
+@media (max-width: 430px) { nav.top { padding-left: max(18px, env(safe-area-inset-left, 0px)); padding-right: max(18px, env(safe-area-inset-right, 0px)) } nav.top .btn-small { padding: 9px 13px; font-size: 13px; flex: none } }
+/* footer theme switch (same as the Digby home page; the choice is shared across the family) */
+footer nav { align-items: center }
+footer .theme { display: inline-grid; place-items: center; width: 30px; height: 30px; margin: -6px -6px -6px 0; padding: 0; border: 0; border-radius: 50%; background: none;
+  color: inherit; cursor: pointer; transition: color .2s, background-color .2s }
+footer .theme:hover { color: #fff; background: rgba(255, 255, 255, .06) }
+footer .theme:focus-visible { outline: 2px solid #F2C2A0; outline-offset: 2px }
+.theme svg { width: 15px; height: 15px; grid-area: 1 / 1 }
+.theme .sun { display: none }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .theme .sun { display: block } :root:not([data-theme="light"]) .theme .moon { display: none } }
+:root[data-theme="dark"] .theme .sun { display: block }
+:root[data-theme="dark"] .theme .moon { display: none }
+</style>
+<script>try { const t = localStorage.getItem("digby-theme"); if (t) document.documentElement.dataset.theme = t } catch (e) {}</script>
+</head>
+<body>
+<nav class="top" aria-label="Main">
+  <div class="brandset">
+  <a class="brand digby-lockup" href="../digby/" aria-label="Digby home">
+    <span class="dg-mark">Digby</span><span class="dg-rule" aria-hidden="true"></span><span class="dg-product">Metadata Cleaner</span>
+  </a>
+  <details class="sw">
+    <summary class="sw-b" aria-label="Digby apps" title="Digby apps"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5"/></svg></summary>
+    <div class="sw-p" role="group" aria-label="Digby apps">
+      <p class="sw-k">Digby apps</p>
+      <a href="../compressor/"><img src="../digby/assets/compressor-icon.png" alt="" width="40" height="40"><span class="sw-t"><b>Video Compressor</b><i>Make any video far smaller</i></span></a>
+      <a href="../downloader/"><img src="../digby/assets/downloader-icon.png" alt="" width="40" height="40"><span class="sw-t"><b>Video Downloader</b><i>Keep videos at the quality you choose</i></span></a>
+      <a href="#top" aria-current="page"><img src="../digby/assets/cleaner-icon.png" alt="" width="40" height="40"><span class="sw-t"><b>Metadata Cleaner</b><i>See and remove what files say about you</i></span><em>You’re here</em></a>
+      <a class="sw-all" href="../digby/">All Digby apps <span aria-hidden="true">→</span></a>
+    </div>
+  </details>
+  </div>
+  <div class="links">
+    <a class="opt" href="#how">How it works</a><a class="opt" href="#proof">Proof</a><a class="opt" href="#formats">Formats</a><a class="opt" href="#faq">FAQ</a>
+    <a class="btn btn-light btn-small" href="#download">Download</a>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="art" aria-hidden="true"></div>
+  <div class="tags" aria-hidden="true">
+    <span><b>GPS</b> 51.5072, −0.1276</span><span class="gone">Author: your name</span><span><b>Serial</b> F2LX…8841</span><span class="gone">Last edited by</span><span><b>Hidden preview</b> 160 × 120</span>
+  </div>
+  <div class="hero-inner">
+    <p class="eyebrow">Metadata cleaner for macOS · Free</p>
+    <h1><span>See what your files say about you.</span><span class="second">Keep only what you choose.</span></h1>
+    <p class="lead">Photos, PDFs and documents carry hidden details: where you were, your name, your phone’s serial number, old versions. Digby shows all of it in plain English, removes what you choose, and proves it’s gone.</p>
+    <div class="ctas">
+      <a class="btn btn-light" href="https://github.com/drwojakmd/digby-metadata-cleaner/releases/latest">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"/></svg>
+        Download for Mac</a>
+      <a class="btn btn-ghost" href="#proof">See the proof</a>
+    </div>
+    <p class="note">Works offline. Your files never leave your Mac.</p>
+  </div>
+</header>
+
+<main>
+  <section id="how">
+    <div class="wrap">
+      <p class="num">01 · How it works</p>
+      <h2>Drop a file in before you share it.</h2>
+      <p class="sub">No settings to learn. Digby explains what it found, then does only what you ask.</p>
+      <ol class="steps">
+        <li><b>See everything</b><p>Every hidden detail, grouped into Where, Who, Your device, When, Edits and Hidden extras. Each is marked “Reveals you”, “Worth a look” or “Harmless”, with one sentence on why.</p></li>
+        <li><b>Choose what goes</b><p>Remove everything, only what reveals you, or tick items yourself. Keep the photo’s orientation and colours, which say nothing about you.</p></li>
+        <li><b>Get a checked copy</b><p>Digby saves a cleaned copy next to the original, which it never changes, then reads the copy again to prove what’s left.</p></li>
+      </ol>
+      <div class="shots">
+        <figure class="win"><div class="bar"><i></i><i></i><i></i></div>
+          <picture><source srcset="assets/shots/1-photo-report-dark.jpg" media="(prefers-color-scheme: dark)"><img src="assets/shots/1-photo-report-light.jpg" alt="Digby Metadata Cleaner reporting that a photo shows where it was taken, who took it and the phone's serial number" width="1400" height="1232" loading="lazy" decoding="async"></picture>
+          <figcaption>The report: plain words first, the technical tag name only if you hover.</figcaption></figure>
+        <figure class="win"><div class="bar"><i></i><i></i><i></i></div>
+          <picture><source srcset="assets/shots/1-photo-proof-dark.jpg" media="(prefers-color-scheme: dark)"><img src="assets/shots/1-photo-proof-light.jpg" alt="The proof screen: Verified clean, with a before and after table showing each item removed" width="1400" height="1232" loading="lazy" decoding="async"></picture>
+          <figcaption>The proof: before and after for every item, read back from the cleaned copy.</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="dark" id="proof">
+    <div class="wrap">
+      <p class="num">02 · Proof, not promises</p>
+      <h2>Most cleaners say “done”. Digby checks.</h2>
+      <p class="sub">After cleaning, Digby reads the new file with the same engine, then searches every byte of it, including the parts inside Office files and the compressed parts of PDFs, for your name, your serial number and every other sensitive value it found. If anything is still there, it says so in red.</p>
+      <div class="shots">
+        <figure class="win"><div class="bar"><i></i><i></i><i></i></div>
+          <picture><source srcset="assets/shots/2-rich-proof-dark.jpg" media="(prefers-color-scheme: dark)"><img src="assets/shots/2-rich-proof-light.jpg" alt="A Word document verified clean: author, last edited by, organisation and names on comments all removed" width="1400" height="1232" loading="lazy" decoding="async"></picture>
+          <figcaption>A Word file: names on comments and changes replaced, the template path with your user name gone, the photo inside cleaned too.</figcaption></figure>
+        <div class="tiles" style="margin-top:0;grid-template-columns:1fr">
+          <div class="tile dark" style="grid-column:auto"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h10M4 17h7"/><path d="m15 17 2 2 4-4"/></svg><h3>PDFs cleaned for real</h3><p>Many tools add an update to the end of a PDF, so the old author and title can be recovered. Digby rewrites the whole file, and the text stays selectable.</p></div>
+          <div class="tile dark" style="grid-column:auto"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="m4 15 4-4 4 4 3-3 5 5"/></svg><h3>Hidden previews found</h3><p>Photos often keep a small copy of the picture inside, which can show it before you cropped it. Digby finds and removes them.</p></div>
+          <div class="tile dark" style="grid-column:auto"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.5 3.4 7.8 8 9 4.6-1.2 8-4.5 8-9V6z"/></svg><h3>Honest about limits</h3><p>Tracked changes and comments are content, so Digby leaves them and tells you exactly how to remove them in Word.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="more">
+    <div class="wrap">
+      <p class="num">03 · What it finds</p>
+      <h2>The details people forget are there.</h2>
+      <div class="tiles">
+        <div class="tile"><h3>Where you were</h3><p>GPS coordinates to within a few metres, place names, altitude, even which way you faced.</p></div>
+        <div class="tile"><h3>Who you are</h3><p>Author, owner, “last edited by”, company, names on comments, user names hidden in folder paths.</p></div>
+        <div class="tile"><h3>Your devices</h3><p>Camera and phone serial numbers that link every photo you’ve shared, computer names and software versions.</p></div>
+        <div class="tile t-3"><h3>When</h3><p>When it was made and changed, total editing time, and the time zone you were in.</p></div>
+        <div class="tile t-3"><h3>Edits and extras</h3><p>Editing history from photo apps, earlier versions inside PDFs, custom properties from work systems, photos inside documents with their own GPS.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="dark" id="formats">
+    <div class="wrap">
+      <p class="num">04 · Formats</p>
+      <h2>One app for the files you actually share.</h2>
+      <table>
+        <thead><tr><th>Files</th><th>How Digby cleans them</th></tr></thead>
+        <tbody>
+          <tr><td>JPEG, PNG, HEIC, TIFF, WebP, GIF</td><td>Metadata removed. The picture itself isn’t touched.</td></tr>
+          <tr><td>RAW (CR2, CR3, NEF, ARW, DNG, RAF…)</td><td>A new HEIC copy with no metadata. The RAW file stays as it is.</td></tr>
+          <tr><td>PDF</td><td>Metadata removed and the whole file rewritten, so earlier versions are gone.</td></tr>
+          <tr><td>Word, Excel, PowerPoint</td><td>Properties cleared, names on comments and changes replaced, pictures inside cleaned.</td></tr>
+          <tr><td>MOV, MP4, M4A</td><td>Metadata and location removed. Video and sound aren’t re-encoded.</td></tr>
+          <tr><td>MP3</td><td>All tags removed. Sound isn’t re-encoded.</td></tr>
+        </tbody>
+      </table>
+      <p class="limits">Other files can be inspected but not cleaned yet. Encrypted PDFs need their password protection removed first. Older .doc and .xls files, FLAC and WAV are on the list for later.</p>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="wrap">
+      <p class="num">05 · Questions</p>
+      <h2>Good to know.</h2>
+      <details class="q"><summary>Does Digby upload my files?</summary><p>No. Everything happens on your Mac and Digby works offline. The only exception is optional: if you press “Show on Map” for a photo with a location, macOS loads map pictures from Apple for that area.</p></details>
+      <details class="q"><summary>Will it change my original file?</summary><p>No. Digby always makes a new copy, named “(cleaned)”, and checks afterwards that the original is byte-for-byte unchanged.</p></details>
+      <details class="q"><summary>Don’t websites remove metadata anyway?</summary><p>Some do, some don’t, and few say which. Email attachments, messaging apps sending “files”, cloud links and most document uploads keep everything. Cleaning first means you don’t have to guess.</p></details>
+      <details class="q"><summary>What does it use under the hood?</summary><p>ExifTool by Phil Harvey, the standard tool for reading metadata, bundled unmodified, plus Digby’s own checks for Office documents and PDFs. Digby is free and open source (MIT).</p></details>
+    </div>
+  </section>
+
+  <section class="final" id="download">
+    <div class="wrap">
+      <img class="big" src="assets/cleaner-icon.png" alt="" width="128" height="128">
+      <h2>Check it before you share it.</h2>
+      <div class="ctas" style="margin-top:30px">
+        <a class="btn btn-light" href="https://github.com/drwojakmd/digby-metadata-cleaner/releases/latest">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"/></svg>
+          Download for Mac</a>
+      </div>
+      <p class="fine">Free · Apple silicon · macOS 14 or later</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap row">
+    <span><span class="mark">Digby</span>© 2026 Digby</span>
+    <nav aria-label="Footer">
+      <a href="../digby/">All apps</a>
+      <a href="../digby/privacy.html">Privacy</a>
+      <a href="https://github.com/drwojakmd/digby-metadata-cleaner">Source code</a>
+      <a href="https://github.com/drwojakmd/digby-metadata-cleaner/releases">Release notes</a>
+      <button class="theme" type="button" aria-label="Switch to dark mode" title="Switch to dark mode">
+        <svg class="moon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 9.6A5.6 5.6 0 0 1 6.4 2.5a5.6 5.6 0 1 0 7.1 7.1Z"/></svg>
+        <svg class="sun" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="2.8"/><path d="M8 1.5v1.3M8 13.2v1.3M1.5 8h1.3M13.2 8h1.3M3.4 3.4l.9.9M11.7 11.7l.9.9M3.4 12.6l.9-.9M11.7 4.3l.9-.9"/></svg>
+      </button>
+    </nav>
+  </div>
+</footer>
+<script src="../digby/assets/theme.js"></script>
+<script>
+// Switcher: close on outside click or Escape (it works without this).
+document.addEventListener("click", e => { const d = document.querySelector("details.sw"); if (d && d.open && !d.contains(e.target)) d.open = false })
+document.addEventListener("keydown", e => { if (e.key === "Escape") { const d = document.querySelector("details.sw"); if (d) d.open = false } })
+</script>
+</body>
+</html>

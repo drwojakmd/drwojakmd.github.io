@@ -201,3 +201,10 @@ footer{border-top:4px solid transparent;border-image:linear-gradient(90deg,#FF4D
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .card.cp{--accent:#9DB7DE;--stage:linear-gradient(170deg,#152238 0%,#111B30 60%,#2A2620 100%)} :root:not([data-theme="light"]) .card.dl{--accent:#93C4A8;--stage:linear-gradient(170deg,#15281F 0%,#111B30 60%,#2A2620 100%)} :root:not([data-theme="light"]) .pill{--cp:#9DB7DE}} :root[data-theme="dark"] .card.cp{--accent:#9DB7DE;--stage:linear-gradient(170deg,#152238 0%,#111B30 60%,#2A2620 100%)} :root[data-theme="dark"] .card.dl{--accent:#93C4A8;--stage:linear-gradient(170deg,#15281F 0%,#111B30 60%,#2A2620 100%)} :root[data-theme="dark"] .pill{--cp:#9DB7DE}
 .icon { margin: 0; width: 56px; height: 56px; border-radius: 22.5%; filter: drop-shadow(0 6px 14px color-mix(in srgb, var(--accent) 28%, transparent)) }
 .flow img { margin: 0; width: 60px; height: 60px; filter: drop-shadow(0 8px 18px rgba(23, 18, 46, .14)) }
+
+/* Metadata Cleaner (clay rose), added 2026-11 */
+.card.mc{--accent:#9B4F4A;--glow:rgba(205,161,156,.6);--stage:linear-gradient(170deg,#F2DFDC 0%,#F7EEEC 55%,#F6EEDF 100%)}
+.mc .shot .win > picture img { display: block; width: 100% }
+@media (min-width: 1100px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)) } }
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .card.mc{--accent:#E0A8A2;--stage:linear-gradient(170deg,#2E1A1B 0%,#111B30 60%,#2A2620 100%)}}
+:root[data-theme="dark"] .card.mc{--accent:#E0A8A2;--stage:linear-gradient(170deg,#2E1A1B 0%,#111B30 60%,#2A2620 100%)}
